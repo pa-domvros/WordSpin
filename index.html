@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordSpin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Using Tailwind's @apply for custom component styles */
+        @tailwind base;
+        @tailwind components;
+        @tailwind utilities;
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: #1A202C; /* Very Dark Blue/Grey */
+            color: #E2E8F0; /* Light Grey */
+        }
+
+        /* Keyframes for the flashing gold border effect */
+        @keyframes flash-gold {
+            0%, 100% {
+                box-shadow: 0 0 8px 2px rgba(255, 215, 0, 0.5); /* Gold glow */
+            }
+            50% {
+                box-shadow: 0 0 16px 4px rgba(255, 215, 0, 0.8); /* Brighter gold glow */
+            }
+        }
+
+        /* Class for the new gold frame */
+        .gold-frame {
+            border: 4px double #FFD700; /* Gold color */
+            animation: flash-gold 2.5s infinite ease-in-out;
+        }
+
+        /* Custom button styles for our theme */
+        .btn {
+            @apply px-6 py-3 rounded-lg text-lg font-semibold transition-transform transform hover:scale-105 focus:outline-none focus:ring-4;
+        }
+
+        .btn-primary {
+            @apply bg-cyan-600 hover:bg-cyan-500 text-white focus:ring-cyan-400;
+        }
+        
+        .btn-secondary {
+            @apply bg-magenta-600 hover:bg-magenta-500 text-white focus:ring-magenta-400;
+        }
+        
+        /* Style for quiz/builder option buttons */
+        .btn-option {
+             @apply w-full text-left p-4 rounded-lg border-2 border-gray-600 hover:bg-gray-700 transition-colors min-h-[60px] flex items-center;
+        }
+
+        /* Custom colors for Tailwind */
+        .bg-magenta-600 { background-color: #D81B60; }
+        .hover\:bg-magenta-500:hover { background-color: #e6397b; }
+        .focus\:ring-magenta-400:focus { --tw-ring-color: #f06292; }
+        
+        .bg-cyan-600 { background-color: #00A896; }
+        .hover\:bg-cyan-500:hover { background-color: #00bfa5; }
+        .focus\:ring-cyan-400:focus { --tw-ring-color: #18ffff; }
+
+        /* Correct/Incorrect feedback styles */
+        .correct {
+            @apply bg-green-500 border-green-400 text-white;
+        }
+
+        .incorrect {
+            @apply bg-red-500 border-red-400 text-white;
+        }
+
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <div id="app-container" class="flex-grow">
+
+        <!-- ============== INTRO PAGE ============== -->
+        <div id="intro-page" class="p-4 md:p-8 text-center">
+            <header class="mb-6">
+                <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-2">WordSpin</h1>
+                <p class="text-lg sm:text-xl text-cyan-400">Master the Art of Nuance</p>
+                <p class="text-base sm:text-lg italic text-gray-400 mt-4">Created by Panagiotis Domvros, English and Drama Teacher</p>
+            </header>
+            
+            <!-- Added .gold-frame class -->
+            <div class="max-w-3xl mx-auto bg-gray-800 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl gold-frame">
+                <!-- Image size class changed from max-w-xl to max-w-sm -->
+                <img src="1.jpg" alt="A visual metaphor for Euphemisms and Dysphemisms" class="w-full max-w-sm mx-auto rounded-lg mb-6 shadow-lg" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1A202C/E2E8F0?text=Image+Not+Found';">
+                
+                <div class="text-left max-w-2xl mx-auto">
+                    <h2 class="text-2xl font-bold text-white mb-4">Welcome to the Game!</h2>
+                    <p class="mb-4 text-base sm:text-lg">
+                        Language is powerful. The words we choose can soften a harsh reality or make a simple statement sound much more intense. This is the world of **Euphemisms** (gentle words) and **Dysphemisms** (harsh words).
+                    </p>
+                    <p class="mb-6 text-base sm:text-lg">
+                        WordSpin has two modes to help you master this skill:
+                    </p>
+                    <ul class="list-disc list-inside mb-6 text-base sm:text-lg space-y-2">
+                        <li><strong class="text-cyan-400">Quiz Challenge:</strong> A two-part challenge! First, identify a term's meaning within a sentence, then categorize it as a Euphemism or Dysphemism to score.</li>
+                        <li><strong class="text-magenta-400">Sentence Builder:</strong> Put your skills to the test! Choose the best word to complete the sentence and see how it changes the meaning and tone.</li>
+                    </ul>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    <button onclick="showPage('quiz-page')" class="btn btn-primary">Start Quiz Challenge</button>
+                    <button onclick="showPage('sentence-builder-page')" class="btn btn-secondary">Try Sentence Builder</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============== QUIZ PAGE ============== -->
+        <div id="quiz-page" class="hidden p-4 md:p-8 max-w-3xl mx-auto">
+            <header class="flex items-center justify-between mb-6">
+                 <button onclick="showPage('intro-page')" class="text-cyan-400 hover:text-cyan-300">&larr; Back to Menu</button>
+                 <h2 class="text-2xl sm:text-3xl font-bold text-white">Quiz Challenge</h2>
+                 <div id="quiz-score" class="text-lg font-semibold">Score: 0</div>
+            </header>
+            <!-- Added .gold-frame class -->
+            <div id="quiz-container" class="bg-gray-800 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl gold-frame">
+                <div id="question-container" class="mb-4">
+                    <p id="quiz-question" class="text-lg sm:text-xl md:text-2xl mb-4 min-h-[120px]">Loading question...</p>
+                </div>
+                <div id="quiz-options-container" class="flex flex-col gap-y-3">
+                    <!-- Options for step 1 -->
+                </div>
+                <div id="category-question-container" class="hidden mt-6">
+                     <p id="category-question" class="text-lg sm:text-xl md:text-2xl mb-4">Now, is the highlighted term a...</p>
+                     <div id="category-options-container" class="flex flex-col gap-y-3">
+                        <!-- Options for step 2 -->
+                     </div>
+                </div>
+                <div id="quiz-feedback-container" class="mt-4 text-lg font-bold min-h-[30px]"></div>
+            </div>
+        </div>
+
+        <!-- ============== SENTENCE BUILDER PAGE ============== -->
+        <div id="sentence-builder-page" class="hidden p-4 md:p-8 max-w-4xl mx-auto">
+            <header class="flex items-center justify-between mb-6">
+                 <button onclick="showPage('intro-page')" class="text-cyan-400 hover:text-cyan-300">&larr; Back to Menu</button>
+                 <h2 class="text-2xl sm:text-3xl font-bold text-white">Sentence Builder</h2>
+                 <div id="builder-score" class="text-lg font-semibold">Score: 0</div>
+            </header>
+            <!-- Added .gold-frame class -->
+            <div id="builder-container" class="bg-gray-800 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl gold-frame">
+                <p class="mb-4 text-gray-300 text-base sm:text-lg">Choose the best word to complete the sentence.</p>
+                <div id="sentence-container" class="text-lg sm:text-xl md:text-2xl mb-6 min-h-[120px]">
+                    <!-- Sentence will be dynamically inserted here -->
+                </div>
+                <div id="builder-options-container" class="flex flex-col gap-y-3">
+                    <!-- Multiple choice options will be inserted here -->
+                </div>
+                 <div id="builder-feedback" class="mt-4 text-lg font-bold min-h-[30px]"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="text-center p-4 text-gray-400 text-sm">
+        ✨✍️ Devised by Panagiotis Domvros, English and Drama Teacher © 2025✍️✨
+    </footer>
+
+    <script>
+        // --- DATABASE ---
+        const termsData = [
+            // Euphemisms
+            { term: 'Passed away', meaning: 'died', type: 'Euphemism', example: 'Her grandfather <strong>passed away</strong> last year.' },
+            { term: 'Let go', meaning: 'fired', type: 'Euphemism', example: 'The company had to <strong>let go</strong> of several employees.' },
+            { term: 'Senior citizen', meaning: 'an old person', type: 'Euphemism', example: 'A <strong>senior citizen</strong> discount is available for those over 65.' },
+            { term: 'Correctional facility', meaning: 'prison', type: 'Euphemism', example: 'He was sent to a <strong>correctional facility</strong> for five years.' },
+            { term: 'Pre-owned', meaning: 'used', type: 'Euphemism', example: 'I bought a <strong>pre-owned</strong> car to save money.' },
+            { term: 'Economical with the truth', meaning: 'lying', type: 'Euphemism', example: 'The politician was accused of being <strong>economical with the truth</strong>.' },
+            { term: 'Between jobs', meaning: 'unemployed', type: 'Euphemism', example: 'I\'m currently <strong>between jobs</strong> and looking for a new role.' },
+            { term: 'Ethnic cleansing', meaning: 'genocide', type: 'Euphemism', example: 'The report detailed acts of <strong>ethnic cleansing</strong> in the region.' },
+            { term: 'Expecting', meaning: 'pregnant', type: 'Euphemism', example: 'My sister just announced that she is <strong>expecting</strong>.' },
+            { term: 'Special needs', meaning: 'disabled', type: 'Euphemism', example: 'The school has great support for children with <strong>special needs</strong>.' },
+            { term: 'Negative patient outcome', meaning: 'death', type: 'Euphemism', example: 'The surgeon had to report a <strong>negative patient outcome</strong>.' },
+            { term: 'Vertically challenged', meaning: 'short', type: 'Euphemism', example: 'He humorously describes himself as <strong>vertically challenged</strong>.' },
+            { term: 'Chronologically gifted', meaning: 'old', type: 'Euphemism', example: 'My grandmother prefers to be called <strong>chronologically gifted</strong>.' },
+            { term: 'Adult entertainment', meaning: 'pornography', type: 'Euphemism', example: 'The hotel offered a selection of <strong>adult entertainment</strong> channels.' },
+            { term: 'Enhanced interrogation', meaning: 'torture', type: 'Euphemism', example: 'The documents revealed the use of <strong>enhanced interrogation</strong> techniques.' },
+            { term: 'Relocation centre', meaning: 'an internment camp', type: 'Euphemism', example: 'During the war, many were sent to a <strong>relocation centre</strong>.' },
+            { term: 'Sleep with', meaning: 'have sex with', type: 'Euphemism', example: 'The tabloids speculated about which celebrity would <strong>sleep with</strong> another.' },
+            { term: 'Passed gas', meaning: 'farted', type: 'Euphemism', example: 'It was embarrassing when someone <strong>passed gas</strong> in the quiet library.' },
+            { term: 'Correctional officer', meaning: 'a prison guard', type: 'Euphemism', example: 'He worked as a <strong>correctional officer</strong> for twenty years.' },
+            { term: 'Domestic engineer', meaning: 'a housekeeper or homemaker', type: 'Euphemism', example: 'She listed her occupation as a <strong>domestic engineer</strong> on the form.' },
+            { term: 'Sanitation worker', meaning: 'a rubbish collector', type: 'Euphemism', example: 'The <strong>sanitation worker</strong> comes to collect the bins every Tuesday.' },
+            { term: 'Custodial staff', meaning: 'janitors', type: 'Euphemism', example: 'Please respect the <strong>custodial staff</strong> by cleaning up after yourself.' },
+            { term: 'Downsizing', meaning: 'redundancies', type: 'Euphemism', example: 'The company is <strong>downsizing</strong>, which means many will lose their jobs.' },
+            { term: 'Differently abled', meaning: 'disabled', type: 'Euphemism', example: 'The park is accessible for <strong>differently abled</strong> guests.' },
+            { term: 'Low-income area', meaning: 'a poor neighbourhood', type: 'Euphemism', example: 'The charity focuses on supporting families in <strong>low-income areas</strong>.' },
+            { term: 'Put to sleep', meaning: 'euthanise an animal', type: 'Euphemism', example: 'It was a sad day when we had to <strong>put to sleep</strong> our beloved dog.' },
+            { term: 'Collateral damage', meaning: 'civilian casualties', type: 'Euphemism', example: 'The military reported that civilian deaths were unavoidable <strong>collateral damage</strong>.' },
+            { term: 'On the streets', meaning: 'homeless', type: 'Euphemism', example: 'After losing his job, he found himself living <strong>on the streets</strong>.' },
+            { term: 'Full-figured', meaning: 'overweight or fat', type: 'Euphemism', example: 'The new clothing line is designed for <strong>full-figured</strong> women.' },
+            { term: 'Powder my nose', meaning: 'use the toilet', type: 'Euphemism', example: '"Excuse me," she said, "I need to go and <strong>powder my nose</strong>."' },
+            { term: 'Under the weather', meaning: 'sick', type: 'Euphemism', example: 'I\'m feeling a bit <strong>under the weather</strong> today, so I\'m staying home.' },
+            { term: 'Revenue enhancement', meaning: 'a tax increase', type: 'Euphemism', example: 'The government announced a <strong>revenue enhancement</strong> to fund public services.' },
+            { term: 'A little thin on top', meaning: 'balding', type: 'Euphemism', example: 'My father is getting <strong>a little thin on top</strong>.' },
+            { term: 'In the family way', meaning: 'pregnant', type: 'Euphemism', example: 'She was glowing and everyone could tell she was <strong>in the family way</strong>.' },
+            { term: 'Friendly fire', meaning: 'being killed by one\'s own side', type: 'Euphemism', example: 'The soldier was a victim of <strong>friendly fire</strong>.' },
+            { term: 'Adult beverage', meaning: 'an alcoholic drink', type: 'Euphemism', example: 'Would you care for an <strong>adult beverage</strong> this evening?' },
+            { term: 'Economically disadvantaged', meaning: 'poor', type: 'Euphemism', example: 'The scholarship helps <strong>economically disadvantaged</strong> students attend university.' },
+            { term: 'Comfort station', meaning: 'a public toilet', type: 'Euphemism', example: 'There is a <strong>comfort station</strong> near the park entrance.' },
+            { term: 'Take someone out', meaning: 'kill or assassinate someone', type: 'Euphemism', example: 'In the movie, the spy was hired to <strong>take someone out</strong>.' },
+            { term: 'Creative accounting', meaning: 'fraudulent bookkeeping', type: 'Euphemism', example: 'The CEO was jailed for <strong>creative accounting</strong>.' },
+            // Dysphemisms
+            { term: 'Croaked', meaning: 'died', type: 'Dysphemism', example: 'My old lawnmower finally <strong>croaked</strong> this morning.' },
+            { term: 'Kicked the bucket', meaning: 'passed away', type: 'Dysphemism', example: 'I want to see the world before I <strong>kick the bucket</strong>.' },
+            { term: 'Got the sack', meaning: 'let go', type: 'Dysphemism', example: 'He was late again, so he <strong>got the sack</strong>.' },
+            { term: 'Junkie', meaning: 'a person with a substance use disorder', type: 'Dysphemism', example: 'The film was a harsh portrayal of a heroin <strong>junkie</strong>.' },
+            { term: 'Pig', meaning: 'a police officer', type: 'Dysphemism', example: 'The protesters were shouting insults, calling the officer a <strong>pig</strong>.' },
+            { term: 'Bum', meaning: 'a homeless person', type: 'Dysphemism', example: 'He cruelly told the <strong>bum</strong> on the street to get a job.' },
+            { term: 'Slaughterhouse', meaning: 'a meat processing plant', type: 'Dysphemism', example: 'The smell from the <strong>slaughterhouse</strong> was overpowering.' },
+            { term: 'Rat', meaning: 'an informant', type: 'Dysphemism', example: 'He was known as a police <strong>rat</strong> in his neighbourhood.' },
+            { term: 'Baby factory', meaning: 'a surrogate or pregnant woman', type: 'Dysphemism', example: 'He offensively referred to the maternity ward as a <strong>baby factory</strong>.' },
+            { term: 'Meathead', meaning: 'an athlete or strong person', type: 'Dysphemism', example: 'Don\'t ask him for directions; he\'s a total <strong>meathead</strong>.' },
+            { term: 'Old hag', meaning: 'an elderly woman', type: 'Dysphemism', example: 'The villain in the fairy tale was a wicked <strong>old hag</strong>.' },
+            { term: 'Geek / Nerd', meaning: 'an intelligent person', type: 'Dysphemism', example: 'Stop being such a <strong>nerd</strong> and come to the party!' },
+            { term: 'Freak show', meaning: 'an unusual performance or event', type: 'Dysphemism', example: 'The political debate turned into a complete <strong>freak show</strong>.' },
+            { term: 'Sack of bones', meaning: 'a very thin person', type: 'Dysphemism', example: 'After his long illness, he was just a <strong>sack of bones</strong>.' },
+            { term: 'Deadbeat', meaning: 'an unemployed or absent parent', type: 'Dysphemism', example: 'She called him a <strong>deadbeat</strong> for not paying child support.' },
+            { term: 'Quack', meaning: 'an unlicenced doctor', type: 'Dysphemism', example: 'That doctor is a <strong>quack</strong> who sells fake remedies.' },
+            { term: 'Skip diver', meaning: 'a freegan or scavenger', type: 'Dysphemism', example: 'He furnished his flat with things he found as a <strong>skip diver</strong>.' },
+            { term: 'Welfare leech', meaning: 'a benefits recipient', type: 'Dysphemism', example: 'The newspaper article used the offensive term <strong>welfare leech</strong>.' },
+            { term: 'Toilet', meaning: 'a lavatory', type: 'Dysphemism', example: 'Could you please clean the <strong>toilet</strong>?' },
+            { term: 'Yard ape', meaning: 'an offensive racial slur for a Black person', type: 'Dysphemism', example: 'The historical document contained the vile slur <strong>yard ape</strong>.' },
+            { term: 'Witch-hunt', meaning: 'an investigation', type: 'Dysphemism', example: 'She claimed the media coverage was a modern-day <strong>witch-hunt</strong>.' },
+            { term: 'Cattle class', meaning: 'economy seating', type: 'Dysphemism', example: 'I can only afford to fly <strong>cattle class</strong> on this budget.' },
+            { term: 'Brain fart', meaning: 'a momentary lapse in memory', type: 'Dysphemism', example: 'Sorry, I forgot your name for a second, I just had a <strong>brain fart</strong>.' },
+            { term: 'Hellhole', meaning: 'a poor living condition or place', type: 'Dysphemism', example: 'His first apartment was a complete <strong>hellhole</strong>.' },
+            { term: 'Snail mail', meaning: 'postal mail', type: 'Dysphemism', example: 'You\'ll have to send the original contract by <strong>snail mail</strong>.' },
+            { term: 'Loony bin', meaning: 'a mental health hospital', type: 'Dysphemism', example: 'In old movies, they\'d threaten to send people to the <strong>loony bin</strong>.' },
+            { term: 'Worm food', meaning: 'dead/deceased', type: 'Dysphemism', example: 'He joked grimly that he\'d be <strong>worm food</strong> soon.' },
+            { term: 'Tree-hugger', meaning: 'an environmentalist', type: 'Dysphemism', example: 'My uncle calls me a <strong>tree-hugger</strong> because I recycle.' },
+            { term: 'Gas guzzler', meaning: 'a vehicle with low fuel efficiency', type: 'Dysphemism', example: 'I can\'t afford the petrol for that old <strong>gas guzzler</strong>.' },
+            { term: 'Shrink', meaning: 'a psychiatrist or therapist', type: 'Dysphemism', example: 'After the accident, he decided to see a <strong>shrink</strong>.' },
+            { term: 'Codger', meaning: 'an old man', type: 'Dysphemism', example: 'The grumpy old <strong>codger</strong> next door is always complaining.' },
+            { term: 'Snowflake', meaning: 'an overly sensitive person', type: 'Dysphemism', example: 'The comedian called the offended student a <strong>snowflake</strong>.' },
+            { term: 'Sawbones', meaning: 'a surgeon', type: 'Dysphemism', example: 'In the old western, the town <strong>sawbones</strong> had to remove the bullet.' },
+            { term: 'Greasy spoon', meaning: 'a cheap café or diner', type: 'Dysphemism', example: 'You can get the best breakfast at the local <strong>greasy spoon</strong>.' },
+            { term: 'Bean counter', meaning: 'an accountant', type: 'Dysphemism', example: 'The creative team is frustrated with the <strong>bean counters</strong> from finance.' },
+            { term: 'Ambulance chaser', meaning: 'a personal injury lawyer', type: 'Dysphemism', example: 'He was called an <strong>ambulance chaser</strong> for seeking clients at crash sites.' },
+            { term: 'Pill popper', meaning: 'a person who takes a lot of medication', type: 'Dysphemism', example: 'She was unfairly labeled a <strong>pill popper</strong> due to her chronic illness.' },
+            { term: 'Rug rat', meaning: 'a toddler or small child', type: 'Dysphemism', example: 'I can\'t come out tonight, I\'m looking after the <strong>rug rats</strong>.' },
+            { term: 'Boob tube', meaning: 'a television', type: 'Dysphemism', example: 'Are you going to stare at the <strong>boob tube</strong> all day?' },
+            { term: 'Bible basher', meaning: 'a devout or evangelising Christian', type: 'Dysphemism', example: 'He avoided his neighbor, calling him a preachy <strong>Bible basher</strong>.' },
+        ];
+        
+        const sentenceData = [
+            { start: 'To avoid sounding harsh, the vet explained she would have to', end: 'their beloved cat.', correct: 'Put to sleep', foils: ['take someone out', 'croak'] },
+            { start: 'The company isn\'t firing people; it\'s just', end: 'its workforce.', correct: 'downsizing', foils: ['getting the sack', 'cleaning house'] },
+            { start: 'He didn\'t lie, he was just being', end: '.', correct: 'economical with the truth', foils: ['a rat', 'a snowflake'] },
+            { start: 'The politician called the investigation into his finances a', end: '.', correct: 'witch-hunt', foils: ['friendly fire', 'revenue enhancement'] },
+            { start: 'I can\'t afford business class, so I\'m flying', end: 'again.', correct: 'cattle class', foils: ['comfort station', 'full-figured'] },
+            { start: 'My dad is getting', end: ', but he finds it very funny.', correct: 'a little thin on top', foils: ['a sack of bones', 'a meathead'] },
+            { start: 'He wasn\'t homeless, he was just', end: 'at the moment.', correct: 'between jobs', foils: ['a deadbeat', 'on the streets'] },
+            { start: 'That so-called doctor is a total', end: '; he has no real qualifications.', correct: 'quack', foils: ['sawbones', 'correctional officer'] },
+            { start: 'He wouldn\'t talk to the police because he was afraid of being called a', end: '.', correct: 'rat', foils: ['pig', 'bum'] },
+            { start: 'Discounts are available for any', end: 'with a valid ID.', correct: 'senior citizen', foils: ['codger', 'old hag'] },
+            { start: 'After the stressful event, she decided it was time to see a', end: '.', correct: 'shrink', foils: ['quack', 'sawbones'] },
+            { start: 'The army dismissed the civilian deaths as unfortunate', end: '.', correct: 'collateral damage', foils: ['friendly fire', 'freak show'] },
+            { start: 'The artists resent the new rules imposed by the', end: 'in finance.', correct: 'bean counter', foils: ['domestic engineer', 'sanitation worker'] },
+            { start: 'I\'m feeling a bit', end: 'and won\'t be coming in today.', correct: 'under the weather', foils: ['a sack of bones', 'worm food'] },
+            { start: 'He sold his large truck because it was a', end: '.', correct: 'gas guzzler', foils: ['pre-owned', 'boob tube'] },
+            { start: 'Someone', end: 'in the crowded lift.', correct: 'passed gas', foils: ['croaked', 'kicked the bucket'] },
+        ];
+
+
+        // --- STATE MANAGEMENT ---
+        let currentPage = 'intro-page';
+        let quizScore = 0;
+        let builderScore = 0;
+        let currentQuizTerm = {};
+        let currentSentence = {};
+        let usedQuizTerms = [];
+        let usedSentences = [];
+        let isPartOneCorrect = false;
+
+        // --- PAGE NAVIGATION ---
+        const pages = ['intro-page', 'quiz-page', 'sentence-builder-page'];
+        function showPage(pageId) {
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+            currentPage = pageId;
+
+            if (pageId === 'quiz-page') {
+                startQuiz();
+            } else if (pageId === 'sentence-builder-page') {
+                startSentenceBuilder();
+            }
+        }
+
+        // --- QUIZ LOGIC ---
+        const quizQuestionEl = document.getElementById('quiz-question');
+        const quizOptionsContainer = document.getElementById('quiz-options-container');
+        const categoryQuestionContainer = document.getElementById('category-question-container');
+        const categoryOptionsContainer = document.getElementById('category-options-container');
+        const quizFeedback = document.getElementById('quiz-feedback-container');
+        const quizScoreDisplay = document.getElementById('quiz-score');
+
+        function startQuiz() {
+            quizScore = 0;
+            usedQuizTerms = [];
+            updateQuizScore();
+            loadNewQuizQuestion();
+        }
+        
+        function updateQuizScore() {
+            quizScoreDisplay.textContent = `Score: ${quizScore}`;
+        }
+
+        function loadNewQuizQuestion() {
+            quizFeedback.textContent = '';
+            quizOptionsContainer.innerHTML = '';
+            categoryQuestionContainer.classList.add('hidden');
+            categoryOptionsContainer.innerHTML = '';
+            
+            if(usedQuizTerms.length === termsData.length) {
+                quizQuestionEl.innerHTML = "You've answered all questions! Well done!";
+                return;
+            }
+
+            let term;
+            do {
+                term = termsData[Math.floor(Math.random() * termsData.length)];
+            } while (usedQuizTerms.includes(term.term));
+            
+            usedQuizTerms.push(term.term);
+            currentQuizTerm = term;
+            isPartOneCorrect = false;
+
+            const questionText = `${currentQuizTerm.example}<br><br>What does the highlighted term mean?`;
+            const correctAnswer = currentQuizTerm.meaning;
+            let options = [correctAnswer];
+            while (options.length < 4) {
+                const randomTerm = termsData[Math.floor(Math.random() * termsData.length)];
+                if (!options.includes(randomTerm.meaning) && randomTerm.meaning !== correctAnswer) {
+                    options.push(randomTerm.meaning);
+                }
+            }
+            
+            quizQuestionEl.innerHTML = questionText;
+            
+            shuffleArray(options).forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'btn-option';
+                button.textContent = option;
+                button.onclick = () => checkMeaningAnswer(option, correctAnswer, button);
+                quizOptionsContainer.appendChild(button);
+            });
+        }
+        
+        function checkMeaningAnswer(selected, correct, button) {
+            const allOptions = quizOptionsContainer.querySelectorAll('button');
+            allOptions.forEach(btn => btn.disabled = true);
+
+            if (selected === correct) {
+                isPartOneCorrect = true;
+                button.classList.add('correct');
+                quizFeedback.textContent = 'Correct! Now for part two...';
+                quizFeedback.style.color = '#68D391';
+                showCategoryQuestion();
+            } else {
+                button.classList.add('incorrect');
+                quizFeedback.textContent = `Not quite. The correct meaning was "${correct}". Let's try the next one.`;
+                quizFeedback.style.color = '#F6AD55';
+                setTimeout(loadNewQuizQuestion, 2500);
+            }
+        }
+
+        function showCategoryQuestion() {
+            categoryQuestionContainer.classList.remove('hidden');
+            const options = ['Euphemism', 'Dysphemism'];
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'btn-option';
+                button.textContent = option;
+                button.onclick = () => checkCategoryAnswer(option, button);
+                categoryOptionsContainer.appendChild(button);
+            });
+        }
+
+        function checkCategoryAnswer(selected, button) {
+            const allOptions = categoryOptionsContainer.querySelectorAll('button');
+            allOptions.forEach(btn => btn.disabled = true);
+            
+            const correctCategory = currentQuizTerm.type;
+
+            if (selected === correctCategory && isPartOneCorrect) {
+                 button.classList.add('correct');
+                 quizFeedback.textContent = 'Perfect! Full score!';
+                 quizFeedback.style.color = '#68D391';
+                 quizScore++;
+            } else {
+                 button.classList.add('incorrect');
+                 quizFeedback.textContent = `The correct category was "${correctCategory}".`;
+                 quizFeedback.style.color = '#F6AD55';
+                 allOptions.forEach(btn => {
+                    if(btn.textContent === correctCategory) btn.classList.add('correct');
+                 });
+            }
+            updateQuizScore();
+            setTimeout(loadNewQuizQuestion, 2500);
+        }
+        
+        // --- SENTENCE BUILDER LOGIC ---
+        const sentenceContainer = document.getElementById('sentence-container');
+        const builderOptionsContainer = document.getElementById('builder-options-container');
+        const builderFeedback = document.getElementById('builder-feedback');
+        const builderScoreDisplay = document.getElementById('builder-score');
+
+        function startSentenceBuilder() {
+            builderScore = 0;
+            usedSentences = [];
+            updateBuilderScore();
+            loadNewSentence();
+        }
+        
+        function updateBuilderScore() {
+            builderScoreDisplay.textContent = `Score: ${builderScore}`;
+        }
+
+        function loadNewSentence() {
+            builderFeedback.textContent = '';
+            builderOptionsContainer.innerHTML = '';
+            builderOptionsContainer.classList.remove('hidden');
+            
+            if(usedSentences.length === sentenceData.length) {
+                sentenceContainer.innerHTML = "<span>You've completed all sentences! Great job!</span>";
+                return;
+            }
+            
+            let sentence;
+            do {
+                sentence = sentenceData[Math.floor(Math.random() * sentenceData.length)];
+            } while (usedSentences.includes(sentence.correct));
+            
+            usedSentences.push(sentence.correct);
+            currentSentence = sentence;
+
+            sentenceContainer.innerHTML = `${currentSentence.start} <span class="text-cyan-400 font-bold">__________</span>${currentSentence.end}`;
+            
+            const options = shuffleArray([...currentSentence.foils, currentSentence.correct]);
+            options.forEach(word => {
+                const button = document.createElement('button');
+                button.className = 'btn-option';
+                button.textContent = word;
+                button.onclick = () => checkSentenceAnswer(word, button);
+                builderOptionsContainer.appendChild(button);
+            });
+        }
+        
+        function checkSentenceAnswer(selectedWord, button) {
+            const allOptions = builderOptionsContainer.querySelectorAll('button');
+            allOptions.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === currentSentence.correct) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (selectedWord === currentSentence.correct) {
+                builderScore++;
+                builderFeedback.textContent = 'Perfect!';
+                builderFeedback.style.color = '#68D391';
+            } else {
+                button.classList.add('incorrect');
+                builderFeedback.textContent = `Not quite! The best fit was "${currentSentence.correct}".`;
+                builderFeedback.style.color = '#F6AD55';
+            }
+            
+            sentenceContainer.innerHTML = `${currentSentence.start} <span class="text-green-400 font-bold">${currentSentence.correct}</span>${currentSentence.end}`;
+            updateBuilderScore();
+            builderOptionsContainer.classList.add('hidden');
+            
+            setTimeout(loadNewSentence, 2500);
+        }
+
+        // --- UTILITY FUNCTIONS ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initial load
+        showPage('intro-page');
+
+    </script>
+</body>
+</html>
